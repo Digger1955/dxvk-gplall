@@ -2765,12 +2765,19 @@ namespace dxvk {
 
     // If we can prove that the app has only rendered to a portion of
     // the image, adjust the render area to the exact rendered region.
-    if (!hasClearOrResolve && m_state.om.renderAreaLo.x < m_state.om.renderAreaHi.x
-                           && m_state.om.renderAreaLo.y < m_state.om.renderAreaHi.y) {
-      renderingInfo.rendering.renderArea.offset = m_state.om.renderAreaLo;
-      renderingInfo.rendering.renderArea.extent = VkExtent2D {
-        uint32_t(m_state.om.renderAreaHi.x - m_state.om.renderAreaLo.x),
-        uint32_t(m_state.om.renderAreaHi.y - m_state.om.renderAreaLo.y) };
+    if (!hasClearOrResolve) {
+      if (m_state.om.renderAreaLo.x < m_state.om.renderAreaHi.x
+       && m_state.om.renderAreaLo.y < m_state.om.renderAreaHi.y) {
+        renderingInfo.rendering.renderArea.offset = m_state.om.renderAreaLo;
+        renderingInfo.rendering.renderArea.extent = VkExtent2D {
+          uint32_t(m_state.om.renderAreaHi.x - m_state.om.renderAreaLo.x),
+          uint32_t(m_state.om.renderAreaHi.y - m_state.om.renderAreaLo.y) };
+      } else {
+        // This can only happen in render passes without rasterization
+        // since adjustRenderArea will never be called in that case.
+        renderingInfo.rendering.renderArea.offset = VkOffset2D { 0,  0  };
+        renderingInfo.rendering.renderArea.extent = VkExtent2D { 1u, 1u };
+      }
     }
   }
 
@@ -8220,15 +8227,15 @@ namespace dxvk {
         planeCount = vk::getPlaneCount(formatInfo->aspectMask);
 
       for (uint32_t p = 0; p < planeCount; p++) {
-        for (uint32_t m = 0; m < info.image->info().mipLevels; m++) {
+        for (uint32_t m = 0; m < availableSubresources.levelCount; m++) {
           VkImageSubresourceRange subresourceRange = availableSubresources;
           subresourceRange.baseMipLevel = m;
           subresourceRange.levelCount = 1u;
 
           uint32_t layerStep = info.image->isInitialized(subresourceRange)
-            ? subresourceRange.layerCount : 1u;
+            ? availableSubresources.layerCount : 1u;
 
-          for (uint32_t l = 0; l < subresourceRange.layerCount; l += layerStep) {
+          for (uint32_t l = 0; l < availableSubresources.layerCount; l += layerStep) {
             subresourceRange.baseArrayLayer = l;
             subresourceRange.layerCount = layerStep;
 
