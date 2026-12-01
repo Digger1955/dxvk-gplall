@@ -84,22 +84,19 @@ namespace dxvk {
     if (pipeline == nullptr)
       return;
 
-    PipelineEntry key = { pipeline, state };
+    // Allocate outside the lock to minimize mutex contention
+    auto entry = std::make_unique<PipelineEntry>(pipeline, state);
+    const PipelineEntry* ptr = entry.get();
 
     { std::lock_guard<dxvk::mutex> lock(m_compilerLock);
 
       if (m_compilerStop.load(std::memory_order_acquire))
         return;
 
-      // Hashes & looks up once: inserts &key temporarily on a miss
-      auto [iter, inserted] = m_compilerSet.emplace(&key);
+      // Insert the heap pointer directly; if already present, entry is freed on return
+      auto [iter, inserted] = m_compilerSet.emplace(ptr);
       if (!inserted)
         return;
-
-      // Allocate on the heap only when we know it's a new entry,
-      // then swap the stack pointer for the heap pointer in-place.
-      auto entry = std::make_unique<PipelineEntry>(std::move(key));
-      const_cast<const PipelineEntry*&>(*iter) = entry.get();
 
       m_compilerQueue.push(std::move(entry));
     }
