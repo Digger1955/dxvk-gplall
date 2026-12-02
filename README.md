@@ -29,21 +29,23 @@ For GPUs that do not have Vulkan 1.3 compliant driver, it is recommended to use 
 
 1. Implemented `DXVK-Async 1.10.3-like` asynchronous pipeline compilation (Async) for the DXVK 2.6.x codebase, which replaces upstream DXVK's Graphics Pipeline Library (GPL) and State Cache implementations, starting from 2.6.10-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases). Contributors - [jomihaka](https://github.com/jomihaka/dxvk-poe-hack), [Sporif](https://github.com/Sporif/dxvk-async), [Ph42oN](https://gitlab.com/Ph42oN/dxvk-gplasync/), [Britt Yazel](https://gitlab.com/Ph42oN/dxvk-gplasync/-/merge_requests/12)
 
-2. Implemented Low Latency frame pacing mode that aims to greatly reduce latency with minimal impact in fps. Author - [netborg-afps](https://github.com/netborg-afps/dxvk/releases)
+2. Implemented improved upstream DXVK Low Latency frame pacing solution, which lowers input latency without any performance degradation. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
-3. Implemented high-precision energy efficient FPS Limiter starting from 2.6.8-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+3. Implemented high-precision energy efficient FPS Limiter starting from 2.6.8-1, which is also used for improved upstream DXVK Low Latency frame pacing solution. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
-4. Implemented high-performance MSAA shader for devices without support for `shaderInt64` starting from 2.6.8-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+4. Implemented [netborg-afps](https://github.com/netborg-afps/dxvk/releases) Low Latency frame pacing solution, that greatly reduce input latency with minimal performance degradation. Author - [netborg-afps](https://github.com/netborg-afps/dxvk/releases)
 
-5. Implemented `SSE2` SIMD intrinsics in appropriate functions starting from 2.6.9-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+5. Implemented high-performance MSAA shader for devices without support for `shaderInt64` starting from 2.6.8-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
-6. Implemented changes that improve Fullscreen Exclusive (FSE) behaviour on Windows starting from 2.6.9-1. Author - [KaitouJoker](https://github.com/KaitouJoker/dxvk-gplall)
+6. Implemented `SSE2` SIMD intrinsics in appropriate functions starting from 2.6.9-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
-7. Implemented changes that allow to detect HDR state per monitor starting from 2.6.9-1. Author - [nanomatters](https://github.com/nanomatters/dxvk-salkim/)
+7. Implemented changes that improve Fullscreen Exclusive (FSE) behaviour on Windows starting from 2.6.9-1. Author - [KaitouJoker](https://github.com/KaitouJoker/dxvk-gplall)
 
-8. Implemented all of aforementioned in one DXVK package. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+8. Implemented changes that allow to detect HDR state per monitor starting from 2.6.9-1. Author - [nanomatters](https://github.com/nanomatters/dxvk-salkim/)
 
-9. Provided various GCC (for any OS) builds of:
+9. Implemented all of aforementioned in one DXVK package. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+
+10. Provided various GCC (for any OS) builds of:
 
  - optimized for `SSE2` (`-march=x86-64`) and tuned for any CPU, older than AMD Zen 3 or Intel Skylake (`-mtune=amdfam10`) with Link-Time Optimization (`LTO`, a.k.a. `-flto=auto`) and `-O3` optimization level;
 
@@ -53,7 +55,7 @@ For GPUs that do not have Vulkan 1.3 compliant driver, it is recommended to use 
 
 Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
-10. Provided various MSVC (requires [MSVCRT](https://www.techpowerup.com/download/visual-c-redistributable-runtime-package-all-in-one/)) builds of DXVK-Async-LowLatency:
+11. Provided various MSVC (requires [MSVCRT](https://www.techpowerup.com/download/visual-c-redistributable-runtime-package-all-in-one/)) builds of DXVK-Async-LowLatency:
 
  - optimized for `SSE2` (`/arch:SSE2`) and tuned for any CPU, older than AMD Zen 3 or Intel Skylake (`/favor:blend`) with Link-Time Optimization (`LTO`, a.k.a. `/LTCG`) and `/O1, /Oi, /Ob3` optimization level;
 
@@ -63,7 +65,7 @@ Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
 Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
-11. Backporting and adapting upstream DXVK, DXVK Low Latency and DXVK forks improvements to DXVK 2.6.x codebase for GPUs/drivers that do not meet [DXVK 2.7 requirements](https://github.com/doitsujin/dxvk/releases/tag/v2.7), [DXVK 3.0 requirements](https://github.com/doitsujin/dxvk/releases/tag/v3.0) or have any issues with DXVK versions higher than 2.6.2. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+12. Backporting and adapting upstream DXVK, DXVK Low Latency and DXVK forks improvements to DXVK 2.6.x codebase for GPUs/drivers that do not meet [DXVK 2.7 requirements](https://github.com/doitsujin/dxvk/releases/tag/v2.7), [DXVK 3.0 requirements](https://github.com/doitsujin/dxvk/releases/tag/v3.0) or have any issues with DXVK versions higher than 2.6.2. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
 ## How to use (Windows 10/11)
 
@@ -198,27 +200,48 @@ In order to minimize the drawbacks of Async, the recommended course of actions i
 1. On first launch and during first gameplay session - use the lowest possible value of `dxvk.asyncCompileThreshold` for specific application to let the GPU Driver compile Shader Cache.
 2. On subsequent sessions use the value of `dxvk.asyncCompileThreshold`, with which there are no graphical issues and minimal amount of stuttering.
 
-## Low Latency frame pacing
+## Upstream DXVK Low Latency Frame Pacing
 
-Enhances the original [dxvk](https://github.com/doitsujin/dxvk) with low-latency frame pacing capabilities to improve game responsiveness and input lag. It also improves latency stability over time, usually resulting in a more accurate playback speed of the generated video.
+Built-in latency reduction based on internal timings. Assumes that input sampling for any given frame happens after the D3D9 or DXGI Present call returns; games that render and present asynchronously will not behave as intended. Similarly, this solution will not have any effect in games with built-in frame rate limiters, or if an external limiter (such as MangoHud) is used. In some games, enabling this may reduce performance or lead to less consistent frame pacing. The implementation will either use `VK_NV_low_latency2` if supported by the driver, or a custom algorithm. 
 
-Low-Latency frame pacing mode aims to reduce latency with minimal impact in fps. Effective when operating in the GPU-limit. Efficient to be used in the CPU-limit as well.
+Provides stable latency in the GPU-limit as long as GPU render times are stable. Latency generally is higher, than netborg-afps Low Latency solution, but offers great visual smoothness. This pacing usually looks smooth, but has latency issues when GPU bound. Optimized for highest fps. 
 
-Greatly reduces input lag variations when switching between CPU- and GPU-limit, and compared to the max-frame-latency approach, it has a much more stable input lag when GPU running times change dramatically, which can happen for example when rotating within a scene.
-
-Latency has been decreased dramatically in some games by speeding up the dxvk-internal flush heuristic delivering GPU submissions quicker, which was presumably tuned for bandwidth/fps.
-
-An interesting observation while playtesting was that not only the input lag was affected, but the video generated did progress more cleanly in time as well with regards to the wow and flutter effect.
-
-Optimized for Variable Refresh Rate (VRR) displays, `VK_PRESENT_MODE_IMMEDIATE_KHR` (V-Sync Off) and `VK_PRESENT_MODE_FIFO_KHR` (V-Sync On). It also comes with its own fps-limiter which is typically used to prevent the game's fps exceeding the monitor's refresh rate.
+It is the default frame pacing mode, due to the fact, that it does not sacrifice performance or energy efficiency.
 
 ### Usage
 
-`DXVK_FRAME_PACE` environment variable has the next options: `max-frame-latency`, `min-latency`, `low-latency` and `low-latency-vrr-x`. Default is `DXVK_FRAME_PACE=low-latency`.
+Upstream DXVK Low Latency Frame Pacing solution is enabled with `dxvk.framePace = "max-frame-latency"`, `dxvk.latencySleep = True` in `dxvk.conf`. It is enabled by default.
 
-`low-latency-vrr-x` is a special option, which requires to specify display refresh rate, instead of `x`. For example, if user has 360 Hz display, then option must be `"low-latency-vrr-360"`. This mode does not strictly require VRR display, but it is designed for VRR displays and works better than `"low-latency"` on such displays. It is the recommended low-latency mode for any display.
+Upstream DXVK Low Latency Frame Pacing solution is disabled with `dxvk.framePace = "max-frame-latency"`, `dxvk.latencySleep = False` in `dxvk.conf`. **Note:** It also disables any kind of Low Latency Frame Pacing solutions.
 
-`DXVK_FRAME_PACE` environment variable represented in the `dxvk.conf` as `dxvk.framePace`. Default is `dxvk.framePace = "max-frame-latency"`.
+Config option `dxvk.framePace = "max-frame-latency"` in `dxvk.conf` is represented in `DXVK_FRAME_PACE` environment variable as `DXVK_FRAME_PACE=max-frame-latency`.
+
+`d3d9.maxFrameLatency/dxgi.maxFrameLatency` options in `dxvk.conf` allow to enforce a stricter maximum frame latency. They override the application setting specified by calling IDXGIDevice::SetMaximumFrameLatency. Setting these to 0 will have no effect.
+
+- For D3D8 and D3D9 - `d3d9.maxFrameLatency`. Default value is `d3d9.maxFrameLatency = 1`
+- For D3D10 and D3D11 - `dxgi.maxFrameLatency` . Default value is `dxgi.maxFrameLatency = 1`
+
+`dxvk.latencyTolerance` option in `dxvk.conf` allows to fine-tune tolerance for the latency sleep heuristic, in microseconds. Higher values increase latency, but may lead to better frame pacing in some cases. Does not have any effect if `VK_NV_low_latency2` is used. Default is `dxvk.latencyTolerance = 1000`.
+
+`dxvk.disableNvLowLatency2` option in `dxvk.conf` disables the use of VK_NV_low_latency2. This will make Reflex unavailable in games, and if `dxvk.latencySleep` is set to True, a custom algorithm will be used for latency control. By default, the extension will not be used in 32-bit applications due to driver issues. Default is `dxvk.disableNvLowLatency2 = Auto`.
+
+## netborg-afps Low Latency Frame Pacing
+
+Enhances the upstream DXVK with Low Latency Frame Pacing capabilities to improve game responsiveness and input lag with minimal performance degradation. Greatly reduces input lag variations when switching between CPU- and GPU-limit, and compared to the `max-frame-latency` approach, it has a much more stable input lag when GPU running times change dramatically, which can happen for example when rotating within a scene. Latency has been decreased dramatically in some games by speeding up the dxvk-internal flush heuristic delivering GPU submissions quicker, which was presumably tuned for bandwidth/fps.
+
+Optimized for Variable Refresh Rate (VRR) displays, `VK_PRESENT_MODE_IMMEDIATE_KHR` (V-Sync Off) and `VK_PRESENT_MODE_FIFO_KHR` (V-Sync On). It also comes with its own FPS Limiter which is typically used to prevent the game's fps exceeding the monitor's refresh rate.
+
+### Usage
+
+The recommended usage mode for netborg-afps Low Latency Frame Pacing is `"low-latency-vrr-x"`, where `x` - display's refresh rate. Info about other modes is provided in [dxvk.conf Options Guide](https://github.com/Digger1955/dxvk-gplall/wiki/dxvk.conf-Options-Guide).
+
+It is enabled with `dxvk.framePace = "low-latency-vrr-x"`, where `x` - display's refresh rate, `dxvk.latencySleep = False` in `dxvk.conf`.
+
+It is disabled with `dxvk.framePace = "max-frame-latency"`, `dxvk.latencySleep = False` in `dxvk.conf`. **Note:** It also disables any kind of Low Latency Frame Pacing solutions.
+
+Config option `dxvk.framePace = "low-latency-vrr-x"` in `dxvk.conf` is represented in `DXVK_FRAME_PACE` environment variable as `DXVK_FRAME_PACE=low-latency-vrr-x`, where `x` - display's refresh rate.
+
+`dxvk.framePace = "low-latency-vrr-x"` option in `dxvk.conf` is a special option, which requires to specify display refresh rate, instead of `x`. For example, if user has 360 Hz display, then option must be `"low-latency-vrr-360"`. This mode does not strictly require VRR display, but it is designed for VRR displays and works better than `"low-latency"` mode on such displays. It is the recommended netborg-afps Low Latency Frame Pacing mode for any display.
 
 `dxvk.lowLatencyOffset` option in `dxvk.conf` allows for fine-tuning `"low-latency"` and `"low-latency-vrr-x"` frame pacing modes. Values are in microseconds. Positive values might improve responsiveness even further, although only very slightly, this may be relevant for edge cases. Negative values might improve fps. Default is `dxvk.lowLatencyOffset = 0`
 
@@ -226,8 +249,6 @@ Optimized for Variable Refresh Rate (VRR) displays, `VK_PRESENT_MODE_IMMEDIATE_K
 
 ## Online multiplayer games
 Manipulation of Direct3D libraries in multiplayer games may be considered cheating and can get your account **banned**. This may also apply to singleplayer games with an embedded or dedicated multiplayer portion. 
-
-Async could theoretically trigger client-side anti-cheats, and as such, may be risky to use inside of multiplayer games. There is no information about someone getting banned for using DXVK or DXVK with Async, but - **Use at your own risk.**
 
 ## Device filter
 Some applications do not provide a method to select a different GPU. In that case, DXVK can be forced to use a given device:
