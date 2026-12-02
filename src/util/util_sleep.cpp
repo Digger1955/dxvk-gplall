@@ -118,7 +118,7 @@ namespace dxvk {
       }
     }
 
-    return t1;
+    return dxvk::high_resolution_clock::now();
 }
 
   void Sleep::systemSleep(TimerDuration duration) {
