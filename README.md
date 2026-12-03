@@ -189,7 +189,7 @@ The lower this value is, the more pipelines will be compiled asynchronously, the
 Based on testing, for the vast majority of applications:
 
  - **D3D8/D3D9**-applications: `dxvk.asyncCompileThreshold = 0`
- - **D3D10/D3D11**-applications: `dxvk.asyncCompileThreshold = 2`, sometimes `dxvk.asyncCompileThreshold = 1` is possible without any rendering or startup issues.
+ - **D3D10/D3D11**-applications: `dxvk.asyncCompileThreshold = 2`, sometimes `dxvk.asyncCompileThreshold = 1` is possible without any startup failures or critical rendering issues.
 
 **Default** value: `dxvk.asyncCompileThreshold = 2`
 
