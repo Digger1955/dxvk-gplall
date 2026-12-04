@@ -690,19 +690,32 @@ namespace dxvk {
     return D3D_OK;
   }
 
-  static bool validateGammaRamp(const WORD (&ramp)[256]) {
+
+  static bool ValidateGammaRamp(const WORD (&ramp)[256]) {
     if (ramp[0] >= ramp[std::size(ramp) - 1]) {
-      Logger::warn("validateGammaRamp: ramp inverted or flat");
+      static bool s_flatErrorShown = false;
+
+      if (!std::exchange(s_flatErrorShown, true))
+        Logger::warn("ValidateGammaRamp: ramp inverted or flat");
+
       return false;
     }
 
     for (size_t i = 1; i < std::size(ramp); i++) {
       if (ramp[i] < ramp[i - 1]) {
-        Logger::warn("validateGammaRamp: ramp not monotonically increasing");
+        static bool s_increasingErrorShown = false;
+
+        if (!std::exchange(s_increasingErrorShown, true))
+          Logger::warn("ValidateGammaRamp: ramp not monotonically increasing");
+
         return false;
       }
       if (ramp[i] - ramp[i - 1] >= UINT16_MAX / 2) {
-        Logger::warn("validateGammaRamp: huuuge jump");
+        static bool s_jumpErrorShown = false;
+
+        if (!std::exchange(s_jumpErrorShown, true))
+          Logger::warn("ValidateGammaRamp: huuuge jump");
+
         return false;
       }
     }
@@ -719,9 +732,9 @@ namespace dxvk {
     if (unlikely(pRamp == nullptr))
       return;
 
-    if (unlikely(!validateGammaRamp(pRamp->red)
-              && !validateGammaRamp(pRamp->blue)
-              && !validateGammaRamp(pRamp->green)))
+    if (unlikely(!ValidateGammaRamp(pRamp->red)
+              && !ValidateGammaRamp(pRamp->blue)
+              && !ValidateGammaRamp(pRamp->green)))
       return;
 
     m_ramp = *pRamp;
