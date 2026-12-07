@@ -686,12 +686,12 @@ namespace dxvk {
       return hr;
 
     try {
-      void* initialData = nullptr;
+      void* importedPointer = nullptr;
 
       // On Windows Vista (so most likely D3D9Ex), pSharedHandle can be used to pass initial data
       // for a texture, but only for a very specific type of texture.
       if (unlikely(pSharedHandle != nullptr && Pool == D3DPOOL_SYSTEMMEM && Levels == 1)) {
-        initialData = *(reinterpret_cast<void**>(pSharedHandle));
+        importedPointer = *(reinterpret_cast<void**>(pSharedHandle));
         pSharedHandle = nullptr;
       }
 
@@ -705,9 +705,9 @@ namespace dxvk {
         return E_INVALIDARG;
 
       const bool isExtended = m_d3dCompatibility.test(D3DCompatibility::D3D9Ex);
-      const Com<D3D9Texture2D> texture = new D3D9Texture2D(this, &desc, isExtended, pSharedHandle);
+      const Com<D3D9Texture2D> texture = new D3D9Texture2D(this, &desc, isExtended, pSharedHandle, importedPointer);
 
-      m_initializer->InitTexture(texture->GetCommonTexture(), initialData);
+      m_initializer->InitTexture(texture->GetCommonTexture(), importedPointer);
       *ppTexture = texture.ref();
 
       if (desc.Pool == D3DPOOL_DEFAULT)
@@ -737,6 +737,7 @@ namespace dxvk {
     if (unlikely(ppVolumeTexture == nullptr))
       return D3DERR_INVALIDCALL;
 
+    // Pointer import with D3DPOOL_SYSTEMMEM is not allowed on CreateVolumeTexture
     if (unlikely(pSharedHandle != nullptr && Pool != D3DPOOL_DEFAULT))
       return D3DERR_INVALIDCALL;
 
@@ -805,6 +806,7 @@ namespace dxvk {
     if (unlikely(ppCubeTexture == nullptr))
       return D3DERR_INVALIDCALL;
 
+    // Pointer import with D3DPOOL_SYSTEMMEM is not allowed on CreateCubeTexture
     if (unlikely(pSharedHandle != nullptr && Pool != D3DPOOL_DEFAULT))
       return D3DERR_INVALIDCALL;
 
@@ -1255,6 +1257,15 @@ namespace dxvk {
 
     dstTexInfo->SetNeedsReadback(dst->GetSubresource(), true);
     TrackTextureMappingBufferSequenceNumber(dstTexInfo, dst->GetSubresource());
+
+    if (dstTexInfo->GetImportedPointer() != nullptr) {
+      // D3D9 applications using this don't lock the destination surface for synchronization. (Launcher for Warhammer 40k Darktide)
+      // So we have to block here and sync the contents.
+      Logger::warn("Stalling in GetRenderTargetData because we have to sync an imported pointer.");
+      WaitForResource(*dstTexInfo->GetBuffer(), dstTexInfo->GetMappingBufferSequenceNumber(dst->GetSubresource()), D3DLOCK_READONLY);
+      dstTexInfo->CopyBufferToImportedPointer();
+      dstTexInfo->SetNeedsReadback(dst->GetSubresource(), false);
+    }
 
     return D3D_OK;
   }
@@ -4375,7 +4386,7 @@ namespace dxvk {
 
     try {
       const bool isExtended = m_d3dCompatibility.test(D3DCompatibility::D3D9Ex);
-      const Com<D3D9Surface> surface = new D3D9Surface(this, &desc, isExtended, nullptr, pSharedHandle);
+      const Com<D3D9Surface> surface = new D3D9Surface(this, &desc, isExtended, nullptr, pSharedHandle, nullptr);
       m_initializer->InitTexture(surface->GetCommonTexture());
       *ppSurface = surface.ref();
       m_losableResourceCounter++;
@@ -4427,12 +4438,12 @@ namespace dxvk {
       return hr;
 
     try {
-      void* initialData = nullptr;
+      void* importedPointer = nullptr;
 
       // On Windows Vista (so most likely D3D9Ex), pSharedHandle can be used to pass initial data
       // for an offscreen plain surface, but only for a very specific type of offscreen plain surface.
       if (unlikely(pSharedHandle != nullptr && Pool == D3DPOOL_SYSTEMMEM)) {
-        initialData = *(reinterpret_cast<void**>(pSharedHandle));
+        importedPointer = *(reinterpret_cast<void**>(pSharedHandle));
         pSharedHandle = nullptr;
       }
 
@@ -4445,8 +4456,8 @@ namespace dxvk {
         return E_INVALIDARG;
 
       const bool isExtended = m_d3dCompatibility.test(D3DCompatibility::D3D9Ex);
-      const Com<D3D9Surface> surface = new D3D9Surface(this, &desc, isExtended, nullptr, pSharedHandle);
-      m_initializer->InitTexture(surface->GetCommonTexture(), initialData);
+      const Com<D3D9Surface> surface = new D3D9Surface(this, &desc, isExtended, nullptr, pSharedHandle, importedPointer);
+      m_initializer->InitTexture(surface->GetCommonTexture(), importedPointer);
       *ppSurface = surface.ref();
 
       if (desc.Pool == D3DPOOL_DEFAULT)
@@ -4505,7 +4516,7 @@ namespace dxvk {
 
     try {
       const bool isExtended = m_d3dCompatibility.test(D3DCompatibility::D3D9Ex);
-      const Com<D3D9Surface> surface = new D3D9Surface(this, &desc, isExtended, nullptr, pSharedHandle);
+      const Com<D3D9Surface> surface = new D3D9Surface(this, &desc, isExtended, nullptr, pSharedHandle, nullptr);
       m_initializer->InitTexture(surface->GetCommonTexture());
       *ppSurface = surface.ref();
       m_losableResourceCounter++;
@@ -8927,7 +8938,7 @@ namespace dxvk {
       if (FAILED(D3D9CommonTexture::NormalizeTextureProperties(this, D3DRTYPE_SURFACE, &desc)))
         return D3DERR_NOTAVAILABLE;
 
-      m_autoDepthStencil = new D3D9Surface(this, &desc, isExtended, nullptr, nullptr);
+      m_autoDepthStencil = new D3D9Surface(this, &desc, isExtended, nullptr, nullptr, nullptr);
       m_initializer->InitTexture(m_autoDepthStencil->GetCommonTexture());
       SetDepthStencilSurface(m_autoDepthStencil.ptr());
       m_losableResourceCounter++;
@@ -9003,7 +9014,7 @@ namespace dxvk {
 
   void D3D9DeviceEx::TouchMappedTexture(D3D9CommonTexture* pTexture) {
 #ifdef DXVK_USE_UNMAPPABLE_MEMORY
-    if (pTexture->GetMapMode() != D3D9_COMMON_TEXTURE_MAP_MODE_UNMAPPABLE)
+    if (unlikely(pTexture->GetMapMode() != D3D9_COMMON_TEXTURE_MAP_MODE_UNMAPPABLE))
       return;
 
     D3D9DeviceLock lock = LockDevice();
@@ -9013,7 +9024,7 @@ namespace dxvk {
 
   void D3D9DeviceEx::RemoveMappedTexture(D3D9CommonTexture* pTexture) {
 #ifdef DXVK_USE_UNMAPPABLE_MEMORY
-    if (pTexture->GetMapMode() != D3D9_COMMON_TEXTURE_MAP_MODE_UNMAPPABLE)
+    if (unlikely(pTexture->GetMapMode() != D3D9_COMMON_TEXTURE_MAP_MODE_UNMAPPABLE))
       return;
 
     D3D9DeviceLock lock = LockDevice();
