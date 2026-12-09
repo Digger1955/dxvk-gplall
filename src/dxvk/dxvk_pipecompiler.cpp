@@ -81,7 +81,7 @@ namespace dxvk {
   void DxvkPipelineCompiler::queueCompilation(
     DxvkGraphicsPipeline*                   pipeline,
     const DxvkGraphicsPipelineStateInfo&    state) {
-    if (pipeline == nullptr)
+    if (unlikely(pipeline == nullptr))
       return;
 
     // Allocate outside the lock to minimize mutex contention
