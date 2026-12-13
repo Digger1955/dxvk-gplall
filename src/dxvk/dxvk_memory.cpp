@@ -2790,7 +2790,8 @@ namespace dxvk {
 
     std::optional<uint32_t> evictedChunk;
 
-    for (auto chunkIndex : chunkIndices) {
+    for (size_t i = 0; i < chunkIndices.size(); i++) {
+      auto chunkIndex = chunkIndices[i];
       std::unique_lock lock(m_resourceMutex);
       bool isDedicatedAllocationList = chunkIndex >= pool.chunks.size();
 
