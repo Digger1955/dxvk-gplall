@@ -1,4 +1,4 @@
-# DXVK-Async-LowLatency
+# DXVK-ALL (DXVK-Async-LowLatency)
 
 A Vulkan 1.3-based translation layer for Direct3D 8/9/10/11 which allows running 3D applications on: 
 
@@ -11,39 +11,39 @@ For GPUs that do not have Vulkan 1.3 compliant driver, it is recommended to use 
 
 ### Additional Info
 
- - [Wiki](https://github.com/Digger1955/dxvk-gplall/wiki)
+ - [Wiki](https://github.com/Digger1955/dxvk-all/wiki)
 
- - [Detailed Changelog](https://github.com/Digger1955/dxvk-gplall/wiki/Detailed-Changelog)
+ - [Detailed Changelog](https://github.com/Digger1955/dxvk-all/wiki/Detailed-Changelog)
 
- - [Builds Reference Guide](https://github.com/Digger1955/dxvk-gplall/wiki/Builds-Reference-Guide) - recommended to read to achieve the best results on the end-user system and **REQUIRED TO READ BEFORE PROVIDING AS A PART OF WINE/PROTON.**
+ - [Builds Reference Guide](https://github.com/Digger1955/dxvk-all/wiki/Builds-Reference-Guide) - recommended to read to achieve the best results on the end-user system and **REQUIRED TO READ BEFORE PROVIDING AS A PART OF WINE/PROTON.**
 
- - [Benchmarks](https://github.com/Digger1955/dxvk-gplall/wiki/Benchmarks)
+ - [Benchmarks](https://github.com/Digger1955/dxvk-all/wiki/Benchmarks)
 
- - [Frequently Asked Questions (FAQ)](https://github.com/Digger1955/dxvk-gplall/wiki/Frequently-Asked-Questions-(FAQ)) - **REQUIRED TO READ BEFORE PROVIDING AS A PART OF WINE/PROTON.**
+ - [Frequently Asked Questions (FAQ)](https://github.com/Digger1955/dxvk-all/wiki/Frequently-Asked-Questions-(FAQ)) - **REQUIRED TO READ BEFORE PROVIDING AS A PART OF WINE/PROTON.**
 
- - [`dxvk.conf` Options Guide](https://github.com/Digger1955/dxvk-gplall/wiki/dxvk.conf-Options-Guide) - recommended to read to achieve the best results on the end-user system and **REQUIRED TO READ BEFORE PROVIDING AS A PART OF WINE/PROTON.**
+ - [`dxvk.conf` Options Guide](https://github.com/Digger1955/dxvk-all/wiki/dxvk.conf-Options-Guide) - recommended to read to achieve the best results on the end-user system and **REQUIRED TO READ BEFORE PROVIDING AS A PART OF WINE/PROTON.**
 
- - [Contributing Guidelines](https://github.com/Digger1955/dxvk-gplall/wiki/Contributing-Guidelines)
+ - [Contributing Guidelines](https://github.com/Digger1955/dxvk-all/wiki/Contributing-Guidelines)
 
 ## Major changes compared to [upstream DXVK](https://github.com/doitsujin/dxvk)
 
-1. Implemented `DXVK-Async 1.10.3-like` asynchronous pipeline compilation (Async) for the DXVK 2.6.x codebase, which replaces upstream DXVK's Graphics Pipeline Library (GPL) and State Cache implementations, starting from 2.6.10-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases). Contributors - [jomihaka](https://github.com/jomihaka/dxvk-poe-hack), [Sporif](https://github.com/Sporif/dxvk-async), [Ph42oN](https://gitlab.com/Ph42oN/dxvk-gplasync/), [Britt Yazel](https://gitlab.com/Ph42oN/dxvk-gplasync/-/merge_requests/12)
+1. Implemented `DXVK-Async 1.10.3-like` asynchronous pipeline compilation (Async) for the DXVK 2.6.x codebase, which replaces upstream DXVK's Graphics Pipeline Library (GPL) and State Cache implementations, starting from 2.6.10-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases). Contributors - [jomihaka](https://github.com/jomihaka/dxvk-poe-hack), [Sporif](https://github.com/Sporif/dxvk-async), [Ph42oN](https://gitlab.com/Ph42oN/dxvk-gplasync/), [Britt Yazel](https://gitlab.com/Ph42oN/dxvk-gplasync/-/merge_requests/12)
 
-2. Implemented improved upstream DXVK Low Latency frame pacing solution, which lowers input latency without any performance degradation. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+2. Implemented improved upstream DXVK Low Latency frame pacing solution, which lowers input latency without any performance degradation. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
-3. Implemented high-precision energy efficient FPS Limiter starting from 2.6.8-1, which is also used for improved upstream DXVK Low Latency frame pacing solution. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+3. Implemented high-precision energy efficient FPS Limiter starting from 2.6.8-1, which is also used for improved upstream DXVK Low Latency frame pacing solution. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
 4. Implemented [netborg-afps](https://github.com/netborg-afps/dxvk/releases) Low Latency frame pacing solution, that greatly reduce input latency with minimal performance degradation. Author - [netborg-afps](https://github.com/netborg-afps/dxvk/releases)
 
-5. Implemented high-performance MSAA shader for devices without support for `shaderInt64` starting from 2.6.8-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+5. Implemented high-performance MSAA shader for devices without support for `shaderInt64` starting from 2.6.8-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
-6. Implemented `SSE2` SIMD intrinsics in appropriate functions starting from 2.6.9-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+6. Implemented `SSE2` SIMD intrinsics in appropriate functions starting from 2.6.9-1. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
-7. Implemented changes that improve Fullscreen Exclusive (FSE) behaviour on Windows starting from 2.6.9-1. Author - [KaitouJoker](https://github.com/KaitouJoker/dxvk-gplall)
+7. Implemented changes that improve Fullscreen Exclusive (FSE) behaviour on Windows starting from 2.6.9-1. Author - [KaitouJoker](https://github.com/KaitouJoker/dxvk-all)
 
 8. Implemented changes that allow to detect HDR state per monitor starting from 2.6.9-1. Author - [nanomatters](https://github.com/nanomatters/dxvk-salkim/)
 
-9. Implemented all of aforementioned in one DXVK package. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+9. Implemented all of aforementioned in one DXVK package. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
 10. Provided various GCC (for any OS) builds of:
 
@@ -53,9 +53,9 @@ For GPUs that do not have Vulkan 1.3 compliant driver, it is recommended to use 
 
  - optimized for `SSE4.2` (`-march=x86-64-v2`) and tuned for Intel Skylake and newer Intel CPUs (`-mtune=skylake`) with Link-Time Optimization (`LTO`, a.k.a. `-flto=auto`) and `-O3` optimization level.
 
-Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
-11. Provided various MSVC (requires [MSVCRT](https://www.techpowerup.com/download/visual-c-redistributable-runtime-package-all-in-one/)) builds of DXVK-Async-LowLatency:
+11. Provided various MSVC (requires [MSVCRT](https://www.techpowerup.com/download/visual-c-redistributable-runtime-package-all-in-one/)) builds of DXVK-ALL:
 
  - optimized for `SSE2` (`/arch:SSE2`) and tuned for any CPU, older than AMD Zen 3 or Intel Skylake (`/favor:blend`) with Link-Time Optimization (`LTO`, a.k.a. `/LTCG`) and `/O1, /Oi, /Ob3` optimization level;
 
@@ -63,20 +63,20 @@ Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
 
  - optimized for `SSE4.2` (`/arch:SSE4.2`) and tuned for Intel Skylake and newer Intel CPUs (`/favor:INTEL64` a.k.a. `/favor:EM64T`) with Link-Time Optimization (`LTO`, a.k.a. `/LTCG`) and `/O1, /Oi, /Ob3` optimization level.
 
-Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
-12. Backporting and adapting upstream DXVK, DXVK Low Latency and DXVK forks improvements to DXVK 2.6.x codebase for GPUs/drivers that do not meet [DXVK 2.7 requirements](https://github.com/doitsujin/dxvk/releases/tag/v2.7), [DXVK 3.0 requirements](https://github.com/doitsujin/dxvk/releases/tag/v3.0) or have any issues with DXVK versions higher than 2.6.2. Author - [Digger1955](https://github.com/Digger1955/dxvk-gplall/releases)
+12. Backporting and adapting upstream DXVK, DXVK Low Latency and DXVK forks improvements to DXVK 2.6.x codebase for GPUs/drivers that do not meet [DXVK 2.7 requirements](https://github.com/doitsujin/dxvk/releases/tag/v2.7), [DXVK 3.0 requirements](https://github.com/doitsujin/dxvk/releases/tag/v3.0) or have any issues with DXVK versions higher than 2.6.2. Author - [Digger1955](https://github.com/Digger1955/dxvk-all/releases)
 
 ## How to use (Windows 10/11)
 
-1. Download DXVK-Async-LowLatency package from [release](https://github.com/Digger1955/dxvk-gplall/releases) page.
-2. Copy appropriate [DLL dependencies](https://github.com/Digger1955/dxvk-gplall?tab=readme-ov-file#dll-dependencies) to the location of application's main executable folder.
+1. Download DXVK-ALL package from [release](https://github.com/Digger1955/dxvk-all/releases) page.
+2. Copy appropriate [DLL dependencies](https://github.com/Digger1955/dxvk-all?tab=readme-ov-file#dll-dependencies) to the location of application's main executable folder.
 3. Run application.
 
-**Important**: It is **STRONGLY RECOMMENDED** to create `dxvk.conf` at application's main executable folder (per-application configuration file - first priority) or at `%APPDATA%/dxvk.conf` (one global configuration file - second priority) with your desired DXVK settings. Please refer to [Quick Start Guide](https://github.com/Digger1955/dxvk-gplall/wiki/dxvk.conf-Options-Guide#quick-start-guide) to achieve the best results on the end-user system.
+**Important**: It is **STRONGLY RECOMMENDED** to create `dxvk.conf` at application's main executable folder (per-application configuration file - first priority) or at `%APPDATA%/dxvk.conf` (one global configuration file - second priority) with your desired DXVK settings. Please refer to [Quick Start Guide](https://github.com/Digger1955/dxvk-all/wiki/dxvk.conf-Options-Guide#quick-start-guide) to achieve the best results on the end-user system.
 
 ## How to use (Linux/MacOS)
-In order to install a DXVK-Async-LowLatency package obtained from the [release](https://github.com/Digger1955/dxvk-gplall/releases) page into a given wine prefix, copy or symlink the DLLs into the following directories as follows, then open `winecfg` and manually add `native` DLL overrides for `d3d8`, `d3d9`, `d3d10core`, `d3d11` and `dxgi` under the Libraries tab.
+In order to install a DXVK-ALL package obtained from the [release](https://github.com/Digger1955/dxvk-all/releases) page into a given wine prefix, copy or symlink the DLLs into the following directories as follows, then open `winecfg` and manually add `native` DLL overrides for `d3d8`, `d3d9`, `d3d10core`, `d3d11` and `dxgi` under the Libraries tab.
 
 In a default Wine prefix that would be as follows:
 ```
@@ -99,7 +99,7 @@ In order to remove DXVK from a prefix, remove the DLLs and DLL overrides, and ru
 
 Tools such as Steam Play, Lutris, Bottles, Heroic Launcher, etc will automatically handle setup of dxvk on their own when enabled.
 
-**Important**: It is **STRONGLY RECOMMENDED** to create `dxvk.conf` at application's main executable folder (per-application configuration file - first priority) or at `/home/$USER/.config/dxvk.conf` (one global configuration file - second priority) with your desired DXVK settings. Please refer to [Quick Start Guide](https://github.com/Digger1955/dxvk-gplall/wiki/dxvk.conf-Options-Guide#quick-start-guide) to achieve the best results on the end-user system.
+**Important**: It is **STRONGLY RECOMMENDED** to create `dxvk.conf` at application's main executable folder (per-application configuration file - first priority) or at `/home/$USER/.config/dxvk.conf` (one global configuration file - second priority) with your desired DXVK settings. Please refer to [Quick Start Guide](https://github.com/Digger1955/dxvk-all/wiki/dxvk.conf-Options-Guide#quick-start-guide) to achieve the best results on the end-user system.
 
 ## DLL dependencies 
 Listed below are the DLL requirements for using DXVK with any single API.
@@ -233,7 +233,7 @@ Optimized for Variable Refresh Rate (VRR) displays, `VK_PRESENT_MODE_IMMEDIATE_K
 
 ### Usage
 
-The recommended usage mode for netborg-afps Low Latency Frame Pacing is `"low-latency-vrr-x"`, where `x` - display's refresh rate. Info about other modes is provided in [dxvk.conf Options Guide](https://github.com/Digger1955/dxvk-gplall/wiki/dxvk.conf-Options-Guide).
+The recommended usage mode for netborg-afps Low Latency Frame Pacing is `"low-latency-vrr-x"`, where `x` - display's refresh rate. Info about other modes is provided in [dxvk.conf Options Guide](https://github.com/Digger1955/dxvk-all/wiki/dxvk.conf-Options-Guide).
 
 It is enabled with `dxvk.framePace = "low-latency-vrr-x"`, where `x` - display's refresh rate, `dxvk.latencySleep = False` in `dxvk.conf`.
 
@@ -268,7 +268,7 @@ The following environment variables can be used for **debugging** purposes.
 
 In order to pull in all submodules that are needed for building, clone the repository using the following command:
 ```
-git clone --recursive https://github.com/Digger1955/dxvk-gplall
+git clone --recursive https://github.com/Digger1955/dxvk-all
 ```
 
 ### Requirements:
@@ -330,7 +330,7 @@ DXVK Native is a version of DXVK which allows it to be used natively without Win
 
 This is primarily useful for game and application ports to either avoid having to write another rendering backend, or to help with port bringup during development.
 
-[Release builds](https://github.com/Digger1955/dxvk-gplall/releases) are built using the Steam Runtime. 
+[Release builds](https://github.com/Digger1955/dxvk-all/releases) are built using the Steam Runtime. 
 
 ### How does it work?
 
