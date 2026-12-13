@@ -29,7 +29,7 @@ namespace dxvk {
   void DxvkPipelineWorkers::compileGraphicsPipeline(
           DxvkGraphicsPipeline*           pipeline,
     const DxvkGraphicsPipelineStateInfo&  state) {
-    if (pipeline == nullptr)
+    if (unlikely(pipeline == nullptr))
       return;
 
     { std::unique_lock lock(m_queueLock);
@@ -113,7 +113,7 @@ namespace dxvk {
           DxvkDevice*         device)
   : m_device    (device),
     m_workers   (device) {
-    if (device->config().enableAsync)
+    if (likely(device->config().enableAsync))
       m_compiler = new DxvkPipelineCompiler(device);
 
   }
@@ -127,9 +127,9 @@ namespace dxvk {
 
   DxvkComputePipeline* DxvkPipelineManager::createComputePipeline(
     const DxvkComputePipelineShaders& shaders) {
-    if (shaders.cs == nullptr)
+    if (unlikely(shaders.cs == nullptr))
       return nullptr;
-    
+
     std::lock_guard<dxvk::mutex> lock(m_mutex);
     
     auto pair = m_computePipelines.find(shaders);
@@ -146,11 +146,11 @@ namespace dxvk {
 
   DxvkGraphicsPipeline* DxvkPipelineManager::createGraphicsPipeline(
     const DxvkGraphicsPipelineShaders& shaders) {
-    if (shaders.vs == nullptr)
+    if (unlikely(shaders.vs == nullptr))
       return nullptr;
-    
+
     std::lock_guard<dxvk::mutex> lock(m_mutex);
-    
+
     auto pair = m_graphicsPipelines.find(shaders);
     if (pair != m_graphicsPipelines.end())
       return &pair->second;
@@ -172,7 +172,7 @@ namespace dxvk {
 
 
   void DxvkPipelineManager::stopWorkerThreads() {
-    if (m_compiler != nullptr)
+    if (likely(m_compiler != nullptr))
       m_compiler->stopWorkerThreads();
     m_workers.stopWorkers();
   }

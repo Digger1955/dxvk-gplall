@@ -470,6 +470,14 @@ namespace dxvk {
     dstTexInfo->SetNeedsReadback(dst->GetSubresource(), true);
     m_parent->TrackTextureMappingBufferSequenceNumber(dstTexInfo, dst->GetSubresource());
 
+    if (dstTexInfo->GetImportedPointer() != nullptr) {
+      // See D3D9Device::GetRenderTargetData
+      Logger::warn("Stalling in GetFrontBufferData because we have to sync an imported pointer.");
+      m_parent->WaitForResource(*dstTexInfo->GetBuffer(), dstTexInfo->GetMappingBufferSequenceNumber(dst->GetSubresource()), D3DLOCK_READONLY);
+      dstTexInfo->CopyBufferToImportedPointer();
+      dstTexInfo->SetNeedsReadback(dst->GetSubresource(), false);
+    }
+
     return D3D_OK;
   }
 
@@ -514,8 +522,9 @@ namespace dxvk {
 
     D3DDISPLAYMODEEX mode;
     mode.Size = sizeof(mode);
-    if (FAILED(this->GetDisplayModeEx(&mode, nullptr)))
-      return D3DERR_INVALIDCALL;
+    HRESULT hr = this->GetDisplayModeEx(&mode, nullptr);
+    if (unlikely(FAILED(hr)))
+      return hr;
 
     uint32_t scanLineCount = mode.Height + vBlankLineCount;
 
@@ -545,8 +554,7 @@ namespace dxvk {
     D3DDISPLAYMODEEX mode;
     mode.Size = sizeof(mode);
     HRESULT hr = this->GetDisplayModeEx(&mode, nullptr);
-
-    if (FAILED(hr))
+    if (unlikely(FAILED(hr)))
       return hr;
 
     pMode->Width       = mode.Width;
@@ -603,13 +611,13 @@ namespace dxvk {
     if (pRotation != nullptr)
       *pRotation = D3DDISPLAYROTATION_IDENTITY;
 
-    if (pMode != nullptr) {
+    if (likely(pMode != nullptr)) {
       if (unlikely(pMode->Size != sizeof(D3DDISPLAYMODEEX)))
         return D3DERR_INVALIDCALL;
 
       wsi::WsiMode devMode = { };
 
-      if (!wsi::getCurrentDisplayMode(wsi::getDefaultMonitor(), &devMode)) {
+      if (unlikely(!wsi::getCurrentDisplayMode(wsi::getDefaultMonitor(), &devMode))) {
         Logger::err("D3D9SwapChainEx::GetDisplayModeEx: Failed to enum display settings");
         return D3DERR_INVALIDCALL;
       }
@@ -651,7 +659,7 @@ namespace dxvk {
 
       if (changeFullscreen) {
         hr = this->EnterFullscreenMode(pPresentParams, pFullscreenDisplayMode);
-        if (FAILED(hr))
+        if (unlikely(FAILED(hr)))
           return hr;
       }
 
@@ -659,7 +667,7 @@ namespace dxvk {
 
       if (!changeFullscreen) {
         hr = ChangeDisplayMode(pPresentParams, pFullscreenDisplayMode);
-        if (FAILED(hr))
+        if (unlikely(FAILED(hr)))
           return hr;
 
         wsi::updateFullscreenWindow(m_monitor, m_window, true);
@@ -674,7 +682,7 @@ namespace dxvk {
     UpdatePresentParameters();
 
     hr = CreateBackBuffers(m_presentParams.BackBufferCount, m_presentParams.Flags);
-    if (FAILED(hr))
+    if (unlikely(FAILED(hr)))
       return hr;
 
     return D3D_OK;
@@ -690,19 +698,32 @@ namespace dxvk {
     return D3D_OK;
   }
 
-  static bool validateGammaRamp(const WORD (&ramp)[256]) {
+
+  static bool ValidateGammaRamp(const WORD (&ramp)[256]) {
     if (ramp[0] >= ramp[std::size(ramp) - 1]) {
-      Logger::warn("validateGammaRamp: ramp inverted or flat");
+      static bool s_flatErrorShown = false;
+
+      if (!std::exchange(s_flatErrorShown, true))
+        Logger::warn("ValidateGammaRamp: ramp inverted or flat");
+
       return false;
     }
 
     for (size_t i = 1; i < std::size(ramp); i++) {
       if (ramp[i] < ramp[i - 1]) {
-        Logger::warn("validateGammaRamp: ramp not monotonically increasing");
+        static bool s_increasingErrorShown = false;
+
+        if (!std::exchange(s_increasingErrorShown, true))
+          Logger::warn("ValidateGammaRamp: ramp not monotonically increasing");
+
         return false;
       }
       if (ramp[i] - ramp[i - 1] >= UINT16_MAX / 2) {
-        Logger::warn("validateGammaRamp: huuuge jump");
+        static bool s_jumpErrorShown = false;
+
+        if (!std::exchange(s_jumpErrorShown, true))
+          Logger::warn("ValidateGammaRamp: huuuge jump");
+
         return false;
       }
     }
@@ -719,9 +740,9 @@ namespace dxvk {
     if (unlikely(pRamp == nullptr))
       return;
 
-    if (unlikely(!validateGammaRamp(pRamp->red)
-              && !validateGammaRamp(pRamp->blue)
-              && !validateGammaRamp(pRamp->green)))
+    if (unlikely(!ValidateGammaRamp(pRamp->red)
+              && !ValidateGammaRamp(pRamp->blue)
+              && !ValidateGammaRamp(pRamp->green)))
       return;
 
     m_ramp = *pRamp;
@@ -1071,7 +1092,7 @@ namespace dxvk {
     for (uint32_t i = 0; i < bufferCount; i++) {
       D3D9Surface* surface;
       try {
-        surface = new D3D9Surface(m_parent, &desc, isExtended, this, nullptr);
+        surface = new D3D9Surface(m_parent, &desc, isExtended, this, nullptr, nullptr);
         m_parent->IncrementLosableCounter();
       } catch (const DxvkError& e) {
         DestroyBackBuffers();
@@ -1242,12 +1263,12 @@ namespace dxvk {
 
     HMONITOR monitor = wsi::getWindowMonitor(m_window);
 
-    if (!monitor)
+    if (unlikely(!monitor))
       return;
 
     wsi::WsiMode mode = { };
 
-    if (!wsi::getCurrentDisplayMode(monitor, &mode))
+    if (unlikely(!wsi::getCurrentDisplayMode(monitor, &mode)))
       return;
 
     if (mode.refreshRate.denominator) {
@@ -1260,7 +1281,8 @@ namespace dxvk {
   HRESULT D3D9SwapChainEx::EnterFullscreenMode(
           D3DPRESENT_PARAMETERS* pPresentParams,
     const D3DDISPLAYMODEEX*      pFullscreenDisplayMode) {    
-    if (FAILED(ChangeDisplayMode(pPresentParams, pFullscreenDisplayMode))) {
+    HRESULT hr = ChangeDisplayMode(pPresentParams, pFullscreenDisplayMode);
+    if (unlikely(FAILED(hr))) {
       Logger::err("D3D9: EnterFullscreenMode: Failed to change display mode");
       return D3DERR_INVALIDCALL;
     }
@@ -1279,40 +1301,40 @@ namespace dxvk {
 
     wsi::saveWindowState(m_window, &m_windowState, true);
 
-    if (!wsi::enterFullscreenMode(m_monitor, m_window, &m_windowState, true)) {
-        Logger::err("D3D9: EnterFullscreenMode: Failed to enter fullscreen mode");
-        return D3DERR_INVALIDCALL;
+    if (unlikely(!wsi::enterFullscreenMode(m_monitor, m_window, &m_windowState, true))) {
+      Logger::err("D3D9: EnterFullscreenMode: Failed to enter fullscreen mode");
+      return D3DERR_INVALIDCALL;
     }
     
     m_parent->NotifyFullscreen(m_window, true);
     
     return D3D_OK;
   }
-  
-  
+
+
   HRESULT D3D9SwapChainEx::LeaveFullscreenMode() {
-    if (!wsi::isWindow(m_window))
+    if (unlikely(!wsi::isWindow(m_window)))
       return D3DERR_INVALIDCALL;
-    
-    if (FAILED(RestoreDisplayMode(m_monitor)))
+
+    if (unlikely(FAILED(RestoreDisplayMode(m_monitor))))
       Logger::warn("D3D9: LeaveFullscreenMode: Failed to restore display mode");
     
     m_monitor = nullptr;
 
     ResetWindowProc(m_window);
-    
-    if (!wsi::leaveFullscreenMode(m_window, &m_windowState)) {
+
+    if (unlikely(!wsi::leaveFullscreenMode(m_window, &m_windowState))) {
       Logger::err("D3D9: LeaveFullscreenMode: Failed to exit fullscreen mode");
       return D3DERR_NOTAVAILABLE;
     }
     wsi::restoreWindowState(m_window, &m_windowState, false);
 
     m_parent->NotifyFullscreen(m_window, false);
-    
+
     return D3D_OK;
   }
-  
-  
+
+
   HRESULT D3D9SwapChainEx::ChangeDisplayMode(
           D3DPRESENT_PARAMETERS* pPresentParams,
     const D3DDISPLAYMODEEX*      pFullscreenDisplayMode) {
@@ -1330,7 +1352,7 @@ namespace dxvk {
     }
 
     wsi::WsiMode wsiMode = ConvertDisplayMode(mode);
-    
+
     HMONITOR monitor = wsi::getDefaultMonitor();
 
     if (!wsi::setWindowMode(monitor, m_window, &m_windowState, wsiMode))
@@ -1338,7 +1360,7 @@ namespace dxvk {
 
     m_displayRefreshRate = 0.0;
 
-    if (wsi::getCurrentDisplayMode(monitor, &wsiMode)) {
+    if (likely(wsi::getCurrentDisplayMode(monitor, &wsiMode))) {
       m_displayRefreshRate = double(wsiMode.refreshRate.numerator)
                            / double(wsiMode.refreshRate.denominator);
     }
@@ -1346,13 +1368,13 @@ namespace dxvk {
     m_displayRefreshRateDirty = false;
     return D3D_OK;
   }
-  
-  
+
+
   HRESULT D3D9SwapChainEx::RestoreDisplayMode(HMONITOR hMonitor) {
-    if (hMonitor == nullptr)
+    if (unlikely(hMonitor == nullptr))
       return D3DERR_INVALIDCALL;
-    
-    if (!wsi::restoreDisplayMode())
+
+    if (unlikely(!wsi::restoreDisplayMode()))
       return D3DERR_NOTAVAILABLE;
 
     m_displayRefreshRateDirty = true;

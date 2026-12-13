@@ -73,6 +73,62 @@ namespace dxvk {
 
 
   /**
+   * \brief Per-chunk resource allocation list
+   */
+  class DxvkResourceAllocationList {
+
+  public:
+
+    class iterator {
+    public:
+      using iterator_category = std::input_iterator_tag;
+      using value_type = DxvkResourceAllocation*;
+      using difference_type = std::ptrdiff_t;
+      using pointer = DxvkResourceAllocation* const*;
+      using reference = DxvkResourceAllocation*;
+
+      explicit iterator(DxvkResourceAllocation* entry)
+      : m_entry(entry) { }
+
+      iterator& operator ++ ();
+      iterator operator ++ (int);
+
+      reference operator * () const {
+        return m_entry;
+      }
+
+      bool operator == (iterator other) const { return m_entry == other.m_entry; }
+      bool operator != (iterator other) const { return m_entry != other.m_entry; }
+
+    private:
+
+      DxvkResourceAllocation* m_entry = nullptr;
+
+    };
+
+    iterator begin() const { return iterator(m_head); }
+    iterator end() const { return iterator(nullptr); }
+
+    /**
+     * \brief Adds allocation to list
+     * \param allocation Allocation to add
+     */
+    void add(DxvkResourceAllocation* allocation);
+
+    /**
+     * \brief Removes allocation from list
+     * \param allocation Allocation to remove
+     */
+    void remove(DxvkResourceAllocation* allocation);
+
+  private:
+
+    DxvkResourceAllocation* m_head = nullptr;
+
+  };
+
+
+  /**
    * \brief Memory chunk
    *
    * Stores a device memory object with some metadata.
@@ -84,13 +140,10 @@ namespace dxvk {
     /// be set to 0 when allocating memory from the chunk
     high_resolution_clock::time_point unusedTime = { };
     /// Unordered list of resources suballocated from this chunk.
-    DxvkResourceAllocation* allocationList = nullptr;
+    DxvkResourceAllocationList allocations;
     /// Whether defragmentation can be performed on this chunk.
     /// Only relevant for chunks in non-mappable device memory.
     VkBool32 canMove = true;
-
-    void addAllocation(DxvkResourceAllocation* allocation);
-    void removeAllocation(DxvkResourceAllocation* allocation);
   };
 
   
@@ -171,6 +224,7 @@ namespace dxvk {
     DxvkMemoryPool    devicePool;
     DxvkMemoryPool    mappedPool;
 
+    DxvkResourceAllocationList dedicatedAllocations;
     DxvkSharedAllocationCache* sharedCache = nullptr;
   };
 
@@ -488,6 +542,9 @@ namespace dxvk {
     /// Memory must be cleared to zero when the allocation
     /// is freed. Only used to work around app bugs.
     ClearOnFree = 6,
+    /// Memory was allocated on a fallback memory type, or
+    /// a dedicated allocation was moved into a regular chunk
+    Fallback    = 7,
   };
 
   using DxvkAllocationFlags = Flags<DxvkAllocationFlag>;
@@ -502,6 +559,7 @@ namespace dxvk {
    */
   class alignas(CACHE_LINE_SIZE) DxvkResourceAllocation {
     friend DxvkMemoryAllocator;
+    friend DxvkResourceAllocationList;
 
     friend struct DxvkMemoryChunk;
     friend class DxvkLocalAllocationCache;
@@ -1092,6 +1150,10 @@ namespace dxvk {
     NoDedicated     = 2,
     /// Do not use device memory. Used to evict resources.
     NoDeviceMemory  = 3,
+    /// Avoid placing the resource in chunk memory if and only if
+    /// the resource prefers dedicated allocations. Used to move
+    /// such resources from a chunk to a dedicated allocation.
+    NoSuballocation = 4u,
 
     eFlagEnum
   };
@@ -1438,9 +1500,11 @@ namespace dxvk {
      *
      * Attempts to move an evicted resource back to VRAM.
      * \param [in] resource Resource to relocate
+     * \param [in] mode Allocation modes. Should include \c NoFallback.
      */
     void requestMakeResident(
-            DxvkPagedResource*          resource);
+            DxvkPagedResource*          resource,
+            DxvkAllocationModes         mode);
 
     /**
      * \brief Locks an allocation in place
@@ -1646,6 +1710,8 @@ namespace dxvk {
             high_resolution_clock::time_point currentTime);
 
     bool enableDefrag() const;
+
+    static bool nextChainIsSharedResource(const void* next);
 
   };
   

@@ -5,9 +5,8 @@
 namespace dxvk {
   
   DxvkSubmissionQueue::DxvkSubmissionQueue(DxvkDevice* device, const DxvkQueueCallback& callback)
-  : m_device(device), m_callback(callback),
-    m_submitThread([this] () { submitCmdLists(); }),
-    m_finishThread([this] () { finishCmdLists(); }) {
+  : m_device(device),
+    m_callback(callback) {
     auto vk = m_device->vkd();
 
     VkSemaphoreTypeCreateInfo semaphoreType = { VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO };
@@ -22,9 +21,13 @@ namespace dxvk {
       throw DxvkError(str::format("Failed to create timeline semaphores: ",
         vrGraphics > vrTransfer ? vrGraphics : vrTransfer));
     }
+
+    // Start threads only when everything else is initialized
+    m_submitThread = dxvk::thread([this] () { submitCmdLists(); });
+    m_finishThread = dxvk::thread([this] () { finishCmdLists(); });
   }
-  
-  
+
+
   DxvkSubmissionQueue::~DxvkSubmissionQueue() {
     auto vk = m_device->vkd();
 
