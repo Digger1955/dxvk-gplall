@@ -8,7 +8,7 @@
 #include "util_fps_limiter.h"
 #include "util_sleep.h"
 #include "util_string.h"
-#include "../dxvk/dxvk_latency.h"
+#include "../dxvk/framepacer/dxvk_framepacer.h"
 
 #include "./log/log.h"
 
@@ -77,8 +77,10 @@ namespace dxvk {
 
 
   void FpsLimiter::delay(const Rc<DxvkLatencyTracker>& tracker) {
-    if (tracker != nullptr && tracker->isFramePacingEnabled())
+    FramePacer* framePacer = dynamic_cast<FramePacer*>(tracker.ptr());
+    if (framePacer && framePacer->getMode()) {
       return;
+    }
 
     std::unique_lock<dxvk::mutex> lock(m_mutex);
     auto interval = m_targetInterval;
