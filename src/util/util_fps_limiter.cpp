@@ -8,7 +8,7 @@
 #include "util_fps_limiter.h"
 #include "util_sleep.h"
 #include "util_string.h"
-#include "../dxvk/dxvk_latency.h"
+#include "../dxvk/framepacer/dxvk_framepacer.h"
 
 #include "./log/log.h"
 
@@ -51,9 +51,9 @@ namespace dxvk {
         m_lastFrame = TimePoint();
 
         // m_maxCorrection - total correction window - percentage of interval.
-        // Set to 3.125% (interval / 32) for any target FPS/interval to filter out oscillations.
+        // Set to 6.25% (interval / 16) for any target FPS/interval to filter out oscillations.
         m_maxCorrection = interval > TimerDuration::zero()
-          ? interval / 32
+          ? interval / 16
           : TimerDuration::zero();
       }
     }
@@ -77,8 +77,10 @@ namespace dxvk {
 
 
   void FpsLimiter::delay(const Rc<DxvkLatencyTracker>& tracker) {
-    if (tracker != nullptr && tracker->isFramePacingEnabled())
+    FramePacer* framePacer = dynamic_cast<FramePacer*>(tracker.ptr());
+    if (framePacer && framePacer->getMode()) {
       return;
+    }
 
     std::unique_lock<dxvk::mutex> lock(m_mutex);
     auto interval = m_targetInterval;
@@ -103,10 +105,10 @@ namespace dxvk {
     TimePoint frameStart = m_lastFrame;
     TimerDuration frameTime = std::chrono::duration_cast<TimerDuration>(now - frameStart);
 
-    // Slow frame - a frame that is 3.125% (interval / 32) over interval.
+    // Slow frame - a frame that is 6.25% (interval / 16) over interval.
     // Reset the correction after a slow frame. It has already exceeded the
-    // target by more than 3.125%, so do not add a sleep or carry stale state forward.
-    if (frameTime > interval + interval / 32) {
+    // target by more than 6.25%, so do not add a sleep or carry stale state forward.
+    if (frameTime > interval + interval / 16) {
       m_deviation = TimerDuration::zero();
       m_lastFrame = now;
       return;
