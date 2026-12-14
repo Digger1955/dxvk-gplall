@@ -51,9 +51,9 @@ namespace dxvk {
         m_lastFrame = TimePoint();
 
         // m_maxCorrection - total correction window - percentage of interval.
-        // Set to 12.5% (interval / 8) for any target FPS/interval to filter out oscillations.
+        // Set to 6.25% (interval / 16) for any target FPS/interval to filter out oscillations.
         m_maxCorrection = interval > TimerDuration::zero()
-          ? interval / 8
+          ? interval / 16
           : TimerDuration::zero();
       }
     }
@@ -103,10 +103,10 @@ namespace dxvk {
     TimePoint frameStart = m_lastFrame;
     TimerDuration frameTime = std::chrono::duration_cast<TimerDuration>(now - frameStart);
 
-    // Slow frame - a frame that is 12.5% (interval / 8) over interval.
+    // Slow frame - a frame that is 6.25% (interval / 16) over interval.
     // Reset the correction after a slow frame. It has already exceeded the
-    // target by more than 12.5%, so do not add a sleep or carry stale state forward.
-    if (frameTime > interval + interval / 8) {
+    // target by more than 6.25%, so do not add a sleep or carry stale state forward.
+    if (frameTime > interval + interval / 16) {
       m_deviation = TimerDuration::zero();
       m_lastFrame = now;
       return;
